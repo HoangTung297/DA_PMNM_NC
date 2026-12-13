@@ -52,6 +52,17 @@ class CheckoutController extends Controller
         ));
     }
 
+    public function history(Request $request): View
+    {
+        $orders = $request->user()->orders()
+            ->withCount('details')
+            ->latest('order_id')
+            ->paginate(10);
+        $statusLabels = Order::STATUSES;
+
+        return view('account.orders.index', compact('orders', 'statusLabels'));
+    }
+
     public function store(Request $request): RedirectResponse
     {
         /** @var Account $account */
@@ -146,7 +157,23 @@ class CheckoutController extends Controller
 
         $request->session()->forget('cart');
 
-        return to_route('cart.index')->with('success', 'Đặt hàng COD thành công. Mã đơn hàng: #' . $order->order_id . '. Bạn sẽ thanh toán khi nhận hàng.');
+        return to_route('orders.show', $order)->with('success', 'Đặt hàng thành công. Bạn sẽ thanh toán khi nhận hàng.');
+    }
+
+    public function show(Request $request, Order $order): View
+    {
+        $order->load(['customer', 'details.product', 'details.size']);
+
+        abort_unless(
+            (int) $order->customer?->account_id === (int) $request->user()->account_id,
+            404,
+        );
+
+        $order->load('statusHistory');
+        $statusLabels = Order::STATUSES;
+        $trackingStatuses = array_keys(Order::STATUSES);
+
+        return view('checkout.show', compact('order', 'statusLabels', 'trackingStatuses'));
     }
 
     /**
