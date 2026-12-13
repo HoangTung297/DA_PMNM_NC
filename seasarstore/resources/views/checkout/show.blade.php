@@ -71,6 +71,15 @@
                 <div class="checkout-total"><span>Tổng thanh toán (COD)</span><strong>{{ number_format((float) $order->total_price, 0, ',', '.') }}đ</strong></div>
             </div>
 
+            @error('status')
+                <p class="store-form-error" role="alert">{{ $message }}</p>
+            @enderror
+            @if ($order->status === 'Pending')
+                <form class="order-cancel-form" method="POST" action="{{ route('orders.cancel', $order) }}" onsubmit="return confirm('Bạn có chắc muốn hủy đơn hàng này?')">
+                    @csrf
+                    <button class="order-cancel-button" type="submit">Hủy đơn hàng</button>
+                </form>
+            @endif
             <a class="cart-primary-button" href="{{ route('seasarstore') }}#shop">Tiếp tục mua sắm</a>
             <a class="order-history-return" href="{{ route('account.orders.index') }}">Quay lại lịch sử đơn hàng</a>
         </div>
