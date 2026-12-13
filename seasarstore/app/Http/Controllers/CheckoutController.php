@@ -10,6 +10,7 @@ use App\Models\OrderStatusHistory;
 use App\Models\Product;
 use App\Models\ProductSizeMapping;
 use App\Models\SystemSetting;
+use App\Services\OrderWorkflow;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -178,6 +179,25 @@ class CheckoutController extends Controller
         $trackingStatuses = array_keys(Order::STATUSES);
 
         return view('checkout.show', compact('order', 'statusLabels', 'trackingStatuses'));
+    }
+
+    public function cancel(Request $request, Order $order, OrderWorkflow $workflow): RedirectResponse
+    {
+        abort_unless(
+            (int) $order->customer?->account_id === (int) $request->user()->account_id,
+            404,
+        );
+
+        $workflow->transition(
+            $order,
+            'Cancelled',
+            $request->user(),
+            'Đơn hàng được khách hàng hủy.',
+            customerInitiated: true,
+        );
+
+        return to_route('orders.show', $order)
+            ->with('success', 'Đơn hàng đã được hủy và tồn kho đã được cập nhật.');
     }
 
     /**
