@@ -150,6 +150,10 @@ class CheckoutController extends Controller
                     'subtotal' => $item['subtotal'],
                 ]);
 
+                ProductSizeMapping::query()
+                    ->where('product_id', $item['product']->product_id)
+                    ->where('size_id', $item['size_id'])
+                    ->decrement('stock_quantity', $item['quantity']);
             }
 
             return $order;
