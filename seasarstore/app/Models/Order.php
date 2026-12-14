@@ -42,12 +42,28 @@ class Order extends Model
         'total_price',
     ];
 
+    protected static function booted(): void
+    {
+        static::creating(function (Order $order): void {
+            $order->order_number ??= static::generateOrderNumber();
+        });
+    }
+
     protected $casts = [
         'shipping_fee' => 'decimal:2',
         'discount_amount' => 'decimal:2',
         'total_price' => 'decimal:2',
         'order_date' => 'datetime',
     ];
+
+    public static function generateOrderNumber(): string
+    {
+        do {
+            $orderNumber = (string) random_int(100000, 999999);
+        } while (static::query()->where('order_number', $orderNumber)->exists());
+
+        return $orderNumber;
+    }
 
     public function customer(): BelongsTo
     {

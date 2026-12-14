@@ -5,7 +5,7 @@
 @section('content')
     <div class="page-heading">
         <div>
-            <p class="admin-kicker"><a class="back-link" href="{{ route('admin.orders.index') }}">ORDERS</a> / ORDER #{{ $order->order_id }}</p>
+            <p class="admin-kicker"><a class="back-link" href="{{ route('admin.orders.index') }}">ORDERS</a> / ORDER #{{ $order->order_number }}</p>
             <h1>Chi tiết đơn hàng</h1>
             <p class="page-description">Đặt lúc {{ $order->order_date?->format('d/m/Y H:i') ?? $order->created_at?->format('d/m/Y H:i') }}</p>
         </div>

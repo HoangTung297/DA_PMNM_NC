@@ -52,6 +52,7 @@ class CheckoutTest extends TestCase
             ->assertSessionMissing('cart');
 
         $this->assertSame('Pending', $order->status);
+        $this->assertMatchesRegularExpression('/^\d{6}$/', $order->order_number);
         $this->assertDatabaseHas('order_status_histories', [
             'order_id' => $order->order_id,
             'status' => 'Pending',
@@ -77,10 +78,38 @@ class CheckoutTest extends TestCase
         $this->get(route('orders.show', $order))
             ->assertOk()
             ->assertSee('Theo dõi đơn hàng')
-            ->assertSee('#'.$order->order_id)
+            ->assertSee('#'.$order->order_number)
             ->assertSee('Thanh toán khi nhận hàng')
             ->assertSee('Lịch sử trạng thái')
             ->assertSee('Chờ xác nhận');
+    }
+
+    public function test_order_numbers_are_unique_six_digit_values(): void
+    {
+        $customer = Customer::create([
+            'full_name' => 'Người mua',
+            'address' => 'Hà Nội',
+            'phone' => '0901234567',
+            'email' => 'order-number@example.test',
+            'password' => Hash::make('password'),
+            'status' => true,
+        ]);
+        $orderDetails = [
+            'customer_id' => $customer->customer_id,
+            'status' => 'Pending',
+            'receiver_name' => $customer->full_name,
+            'receiver_phone' => $customer->phone,
+            'shipping_address' => $customer->address,
+            'payment_method' => 'COD',
+            'total_price' => 100000,
+        ];
+
+        $firstOrder = Order::create($orderDetails);
+        $secondOrder = Order::create($orderDetails);
+
+        $this->assertMatchesRegularExpression('/^\d{6}$/', $firstOrder->order_number);
+        $this->assertMatchesRegularExpression('/^\d{6}$/', $secondOrder->order_number);
+        $this->assertNotSame($firstOrder->order_number, $secondOrder->order_number);
     }
 
     public function test_account_can_view_only_its_own_order_history(): void
@@ -106,10 +135,11 @@ class CheckoutTest extends TestCase
                 'shipping_address' => '12 Đường Láng, Hà Nội',
             ]);
 
+        $order = Order::firstOrFail();
         $this->get(route('account.orders.index'))
             ->assertOk()
             ->assertSee('Lịch sử đơn hàng')
-            ->assertSee('Đơn #1')
+            ->assertSee('Đơn #'.$order->order_number)
             ->assertSee('Theo dõi đơn');
 
         $otherAccount = $this->createAccount();
@@ -117,7 +147,7 @@ class CheckoutTest extends TestCase
             ->get(route('account.orders.index'))
             ->assertOk()
             ->assertSee('Bạn chưa có đơn hàng nào')
-            ->assertDontSee('Đơn #1');
+            ->assertDontSee('Đơn #'.$order->order_number);
     }
 
     public function test_guest_is_redirected_to_login_to_checkout(): void

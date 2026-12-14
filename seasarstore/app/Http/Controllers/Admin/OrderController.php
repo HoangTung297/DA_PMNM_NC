@@ -23,9 +23,11 @@ class OrderController extends Controller
             ->with('customer')
             ->withCount('details')
             ->when($validated['search'] ?? null, function ($query, string $search): void {
-                $query->where(function ($query) use ($search): void {
-                    if (ctype_digit($search)) {
-                        $query->where('order_id', (int) $search);
+                $numberSearch = ltrim(trim($search), '#');
+                $query->where(function ($query) use ($search, $numberSearch): void {
+                    if (ctype_digit($numberSearch)) {
+                        $query->where('order_number', $numberSearch)
+                            ->orWhere('order_id', (int) $numberSearch);
                     }
 
                     $query->orWhere('receiver_name', 'like', "%{$search}%")

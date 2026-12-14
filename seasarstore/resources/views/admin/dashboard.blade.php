@@ -24,7 +24,7 @@
         <div class="compact-list">
             @forelse ($latestOrders as $order)
                 <a class="compact-row" href="{{ route('admin.orders.show', $order) }}">
-                    <div><strong>Đơn #{{ $order->order_id }} · {{ $order->receiver_name }}</strong><small>{{ $order->created_at?->format('d/m/Y H:i') }} · {{ $orderStatusLabels[$order->status] ?? $order->status }}</small></div>
+                    <div><strong>Đơn #{{ $order->order_number }} · {{ $order->receiver_name }}</strong><small>{{ $order->created_at?->format('d/m/Y H:i') }} · {{ $orderStatusLabels[$order->status] ?? $order->status }}</small></div>
                     <span>{{ number_format((float) $order->total_price, 0, ',', '.') }}đ</span>
                 </a>
             @empty

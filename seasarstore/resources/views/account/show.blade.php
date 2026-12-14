@@ -49,7 +49,7 @@
                 <div class="account-orders-list">
                     @foreach ($orders as $order)
                         <a class="account-order-card" href="{{ route('orders.show', $order) }}">
-                            <span class="account-order-number">Đơn #{{ $order->order_id }}</span>
+                            <span class="account-order-number">Đơn #{{ $order->order_number }}</span>
                             <span class="account-order-date">{{ $order->order_date?->format('d/m/Y H:i') ?? $order->created_at?->format('d/m/Y H:i') }}</span>
                             <span class="account-order-items">{{ $order->details_count }} sản phẩm</span>
                             <span class="account-order-status status-{{ strtolower($order->status) }}">{{ $statusLabels[$order->status] ?? $order->status }}</span>

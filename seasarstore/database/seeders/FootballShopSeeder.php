@@ -456,6 +456,7 @@ class FootballShopSeeder extends Seeder
         }
 
         $order = Order::create([
+            'order_number' => Order::generateOrderNumber(),
             'customer_id' => $customer->customer_id,
             'status' => 'Pending',
             'receiver_name' => $customer->full_name,

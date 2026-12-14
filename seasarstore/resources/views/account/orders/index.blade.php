@@ -24,7 +24,7 @@
                 @foreach ($orders as $order)
                     <article class="account-order-card">
                         <div class="account-order-card-main">
-                            <strong class="account-order-number">Đơn #{{ $order->order_id }}</strong>
+                            <strong class="account-order-number">Đơn #{{ $order->order_number }}</strong>
                             <span class="account-order-date">Đặt ngày {{ $order->order_date?->format('d/m/Y H:i') ?? $order->created_at?->format('d/m/Y H:i') }}</span>
                             <span class="account-order-items">{{ $order->details_count }} sản phẩm · {{ $order->payment_method === 'COD' ? 'Thanh toán khi nhận hàng' : $order->payment_method }}</span>
                         </div>
