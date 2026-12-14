@@ -25,17 +25,17 @@ class AdminOrderManagementTest extends TestCase
         [$order] = $this->createOrder();
 
         $this->actingAs($admin)
-            ->get(route('admin.orders.index'))
+            ->get(route('admin.orders.index', ['search' => $order->order_number]))
             ->assertOk()
             ->assertSee('Quản lý đơn hàng')
-            ->assertSee('#'.$order->order_id)
+            ->assertSee('#'.$order->order_number)
             ->assertSee('Nguyễn Văn B');
 
         $this->actingAs($admin)
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('Đơn hàng mới')
-            ->assertSee('#'.$order->order_id);
+            ->assertSee('#'.$order->order_number);
 
         $this->actingAs($admin)
             ->patch(route('admin.orders.update', $order), [
@@ -134,7 +134,7 @@ class AdminOrderManagementTest extends TestCase
 
         $this->actingAs($customer)
             ->get(route('admin.orders.index'))
-            ->assertRedirect(route('seasarstore'));
+            ->assertRedirect(route('admin.login'));
     }
 
     private function createAdmin(): Account

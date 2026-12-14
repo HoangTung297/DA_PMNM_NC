@@ -11,7 +11,7 @@ class EnsureUserIsAdmin
     public function handle(Request $request, Closure $next): Response
     {
         if (! $request->user()?->isAdmin()) {
-            return to_route('seasarstore');
+            return to_route('admin.login');
         }
 
         return $next($request);

@@ -89,7 +89,7 @@
                         @endif
                     </div>
                 </div>
-                <form class="product-card-cart" method="POST" action="{{ route('cart.store') }}">
+                <form class="product-card-cart" method="POST" action="{{ route('cart.store') }}" data-cart-form>
                     @csrf
                     <input type="hidden" name="product_id" value="{{ $product->product_id }}">
                     <input type="hidden" name="quantity" value="1">

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Account;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -27,6 +28,13 @@ class AccountController extends Controller
     {
         /** @var Account $account */
         $account = $request->user();
+        $customer = $account->customer;
+        $uniqueCustomerEmail = Rule::unique('customers', 'email');
+        $uniqueCustomerPhone = Rule::unique('customers', 'phone');
+        if ($customer) {
+            $uniqueCustomerEmail->ignore($customer->customer_id, 'customer_id');
+            $uniqueCustomerPhone->ignore($customer->customer_id, 'customer_id');
+        }
 
         $validated = $request->validate([
             'username' => [
@@ -41,8 +49,16 @@ class AccountController extends Controller
                 'email',
                 'max:100',
                 Rule::unique('accounts', 'email')->ignore($account->account_id, 'account_id'),
+                $uniqueCustomerEmail,
             ],
-            'phone' => ['nullable', 'string', 'max:20', 'regex:/^\+?[0-9\s().-]{7,20}$/'],
+            'phone' => [
+                'nullable',
+                'string',
+                'max:20',
+                'regex:/^\+?[0-9\s().-]{7,20}$/',
+                Rule::unique('accounts', 'phone')->ignore($account->account_id, 'account_id'),
+                $uniqueCustomerPhone,
+            ],
             'current_password' => ['nullable', 'required_with:password', 'current_password'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed', 'different:current_password'],
         ], [
@@ -53,6 +69,7 @@ class AccountController extends Controller
             'email.email' => 'Email không đúng định dạng.',
             'email.unique' => 'Email này đã được sử dụng.',
             'phone.regex' => 'Số điện thoại không đúng định dạng.',
+            'phone.unique' => 'Số điện thoại này đã được sử dụng.',
             'current_password.required_with' => 'Vui lòng nhập mật khẩu hiện tại để đổi mật khẩu.',
             'current_password.current_password' => 'Mật khẩu hiện tại không chính xác.',
             'password.min' => 'Mật khẩu mới phải có ít nhất 8 ký tự.',
@@ -60,18 +77,30 @@ class AccountController extends Controller
             'password.different' => 'Mật khẩu mới phải khác mật khẩu hiện tại.',
         ]);
 
-        $account->fill([
-            'username' => $validated['username'],
-            'full_name' => $validated['full_name'],
-            'email' => $validated['email'],
-            'phone' => $validated['phone'] ?? null,
-        ]);
+        DB::transaction(function () use ($account, $customer, $validated): void {
+            $account->fill([
+                'username' => $validated['username'],
+                'full_name' => $validated['full_name'],
+                'email' => $validated['email'],
+                'phone' => $validated['phone'] ?? null,
+            ]);
 
-        if (! empty($validated['password'])) {
-            $account->password = Hash::make($validated['password']);
-        }
+            if (! empty($validated['password'])) {
+                $account->password = Hash::make($validated['password']);
+            }
 
-        $account->save();
+            $account->save();
+
+            if ($customer) {
+                $customer->fill([
+                    'full_name' => $account->full_name,
+                    'email' => $account->email,
+                    'phone' => $account->phone ?: $customer->phone,
+                    'password' => $account->password,
+                ]);
+                $customer->save();
+            }
+        });
 
         return to_route('account.show')->with('success', 'Thông tin tài khoản đã được cập nhật.');
     }

@@ -23,6 +23,7 @@ class ShoppingCartTest extends TestCase
         $this->get(route('seasarstore'))
             ->assertOk()
             ->assertSee('Thêm vào giỏ')
+            ->assertSee('data-cart-form', false)
             ->assertSee('1.800.000', false)
             ->assertSee('2.000.000đ', false)
             ->assertDontSee('name="size_id"', false)
@@ -45,6 +46,21 @@ class ShoppingCartTest extends TestCase
             ->assertSee('max="7"', false)
             ->assertSee('value="1"', false)
             ->assertSee('cart-count">1</span>', false);
+    }
+
+    public function test_cart_store_returns_updated_count_for_ajax_additions(): void
+    {
+        [$product] = $this->createProductWithSize(7, 0);
+
+        $this->actingAs($this->createAccount())
+            ->postJson(route('cart.store'), [
+                'product_id' => $product->product_id,
+                'quantity' => 2,
+            ])
+            ->assertOk()
+            ->assertJsonPath('message', 'Đã thêm sản phẩm vào giỏ hàng.')
+            ->assertJsonPath('cart_count', 2)
+            ->assertSessionHas('cart');
     }
 
     public function test_cart_can_change_size_and_merge_matching_items(): void

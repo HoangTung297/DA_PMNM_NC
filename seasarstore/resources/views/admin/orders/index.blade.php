@@ -31,7 +31,7 @@
                 <tbody>
                     @forelse ($orders as $order)
                         <tr>
-                            <td><a class="order-id-link" href="{{ route('admin.orders.show', $order) }}">#{{ $order->order_id }}</a></td>
+                            <td><a class="order-id-link" href="{{ route('admin.orders.show', $order) }}">#{{ $order->order_number }}</a></td>
                             <td>
                                 <strong>{{ $order->receiver_name }}</strong>
                                 <small class="order-cell-secondary">{{ $order->receiver_phone }} · {{ $order->customer?->email ?? '—' }}</small>
@@ -55,8 +55,8 @@
                                         @if (request('page'))
                                             <input type="hidden" name="page" value="{{ request('page') }}">
                                         @endif
-                                        <label class="sr-only" for="order-status-{{ $order->order_id }}">Trạng thái đơn #{{ $order->order_id }}</label>
-                                        <select id="order-status-{{ $order->order_id }}" name="status" aria-label="Trạng thái đơn #{{ $order->order_id }}">
+                                        <label class="sr-only" for="order-status-{{ $order->order_id }}">Trạng thái đơn #{{ $order->order_number }}</label>
+                                        <select id="order-status-{{ $order->order_id }}" name="status" aria-label="Trạng thái đơn #{{ $order->order_number }}">
                                             @foreach (array_merge([$order->status], $transitions[$order->status] ?? []) as $value)
                                                 <option value="{{ $value }}" @selected($order->status === $value)>{{ $statusLabels[$value] }}</option>
                                             @endforeach

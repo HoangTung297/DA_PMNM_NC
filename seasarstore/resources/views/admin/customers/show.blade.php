@@ -42,7 +42,7 @@
                 <tbody>
                     @forelse ($orders as $order)
                         <tr>
-                            <td>#{{ $order->order_id }}</td>
+                            <td>#{{ $order->order_number }}</td>
                             <td>{{ $order->order_date?->format('d/m/Y H:i') ?? $order->created_at?->format('d/m/Y H:i') }}</td>
                             <td>{{ $order->details_count }}</td>
                             <td>{{ number_format((float) $order->total_price, 0, ',', '.') }}đ</td>

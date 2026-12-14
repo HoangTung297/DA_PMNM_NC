@@ -116,7 +116,28 @@ class ProductSchemaAlignmentTest extends TestCase
             'password' => 'password',
         ])->assertRedirect(route('seasarstore'));
 
-        $this->get(route('admin.dashboard'))->assertRedirect(route('seasarstore'));
+        $this->get(route('admin.dashboard'))
+            ->assertRedirect(route('admin.login'));
+
+        $this->get(route('admin.login'))
+            ->assertOk()
+            ->assertSee('Đăng nhập quản trị')
+            ->assertSee(route('admin.login.store'));
+
+        $this->post(route('admin.login.store'), [
+            'email' => $account->email,
+            'password' => 'password',
+        ])
+            ->assertRedirect(route('admin.login'))
+            ->assertSessionHasErrors('email');
+        $this->assertAuthenticatedAs($account);
+
+        $admin = $this->createAdmin();
+        $this->post(route('admin.login.store'), [
+            'email' => $admin->email,
+            'password' => 'password',
+        ])->assertRedirect(route('admin.dashboard'));
+        $this->assertAuthenticatedAs($admin);
     }
 
     public function test_admin_cannot_delete_a_product_referenced_by_an_order(): void

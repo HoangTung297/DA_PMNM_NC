@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Account;
+use App\Models\Customer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -47,6 +48,48 @@ class AccountProfileTest extends TestCase
         $this->assertSame('updated@example.test', $account->email);
         $this->assertSame('+84901234567', $account->phone);
         $this->assertTrue(Hash::check('new-password-123', $account->password));
+    }
+
+    public function test_profile_changes_are_synced_to_the_customer_record(): void
+    {
+        $account = $this->createAccount();
+        $account->update(['email' => 'old-profile@gmail.com']);
+        $customer = Customer::create([
+            'account_id' => $account->account_id,
+            'full_name' => $account->full_name,
+            'address' => 'Hà Nội',
+            'phone' => $account->phone,
+            'email' => 'old-profile@gmail.com',
+            'password' => $account->password,
+            'status' => true,
+        ]);
+
+        $this->actingAs($account)
+            ->patch(route('account.update'), [
+                'username' => $account->username,
+                'full_name' => 'Tên đã cập nhật',
+                'email' => 'updated-profile@gmail.com',
+                'phone' => '0907654321',
+            ])
+            ->assertRedirect(route('account.show'));
+
+        $this->assertDatabaseHas('customers', [
+            'customer_id' => $customer->customer_id,
+            'full_name' => 'Tên đã cập nhật',
+            'email' => 'updated-profile@gmail.com',
+            'phone' => '0907654321',
+        ]);
+
+        $this->post(route('logout'));
+        $this->post(route('register.store'), [
+            'full_name' => 'Tài khoản mới',
+            'email' => 'old-profile@gmail.com',
+            'phone' => '0901234599',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect(route('seasarstore'));
+
+        $this->assertDatabaseHas('accounts', ['email' => 'old-profile@gmail.com']);
     }
 
     public function test_profile_update_validates_unique_fields_phone_and_password_confirmation(): void

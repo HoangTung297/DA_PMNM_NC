@@ -102,7 +102,7 @@
                     @endif
                 </div>
 
-                <form class="product-detail-cart" method="POST" action="{{ route('cart.store') }}">
+                <form class="product-detail-cart" method="POST" action="{{ route('cart.store') }}" data-cart-form>
                     @csrf
                     <input type="hidden" name="product_id" value="{{ $product->product_id }}">
                     <label for="detail-size">Chọn kích cỡ</label>
@@ -186,7 +186,7 @@
                                 @endif
                             </div>
                         </div>
-                        <form class="product-card-cart" method="POST" action="{{ route('cart.store') }}">
+                        <form class="product-card-cart" method="POST" action="{{ route('cart.store') }}" data-cart-form>
                             @csrf
                             <input type="hidden" name="product_id" value="{{ $relatedProduct->product_id }}">
                             <input type="hidden" name="quantity" value="1">

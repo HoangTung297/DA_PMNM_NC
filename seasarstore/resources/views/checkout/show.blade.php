@@ -14,7 +14,7 @@
             @endif
             <div class="order-reference">
                 <span>Mã đơn hàng</span>
-                <strong>#{{ $order->order_id }}</strong>
+                <strong>#{{ $order->order_number }}</strong>
                 <span class="account-order-status status-{{ strtolower($order->status) }}">{{ $statusLabels[$order->status] ?? $order->status }}</span>
             </div>
 
