@@ -10,6 +10,8 @@
 <body>
     @include('partials.header')
 
+    <div class="cart-toast" data-cart-toast role="status" aria-live="polite" aria-atomic="true" hidden></div>
+
     @if (session('success') || session('error'))
         <div class="shell store-flash {{ session('success') ? 'store-flash-success' : 'store-flash-error' }}" role="{{ session('success') ? 'status' : 'alert' }}">
             {{ session('success') ?? session('error') }}

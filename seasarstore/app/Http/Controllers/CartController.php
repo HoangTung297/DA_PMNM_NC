@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Models\ProductSize;
 use App\Models\ProductSizeMapping;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -75,7 +76,7 @@ class CartController extends Controller
         return view('cart.index', compact('items', 'total', 'availableItems', 'canCheckout'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
             'product_id' => ['required', 'integer', 'exists:products,product_id'],
@@ -97,6 +98,12 @@ class CartController extends Controller
             : $mappingQuery->orderBy('size_id')->first();
 
         if (! $mapping) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Kích cỡ này hiện đã hết hàng.',
+                ], 422);
+            }
+
             return back()->withErrors(['size_id' => 'Kích cỡ này hiện đã hết hàng.'])->withInput();
         }
 
@@ -105,6 +112,12 @@ class CartController extends Controller
         $newQuantity = ($cart[$key]['quantity'] ?? 0) + $validated['quantity'];
 
         if ($newQuantity > $mapping->stock_quantity) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Số lượng trong giỏ vượt quá tồn kho của kích cỡ đã chọn.',
+                ], 422);
+            }
+
             return back()->withErrors([
                 'quantity' => 'Số lượng trong giỏ vượt quá tồn kho của kích cỡ đã chọn.',
             ])->withInput();
@@ -116,6 +129,13 @@ class CartController extends Controller
             'quantity' => $newQuantity,
         ];
         $request->session()->put('cart', $cart);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Đã thêm sản phẩm vào giỏ hàng.',
+                'cart_count' => collect($cart)->sum('quantity'),
+            ]);
+        }
 
         return back()->with('success', 'Đã thêm sản phẩm vào giỏ hàng.');
     }

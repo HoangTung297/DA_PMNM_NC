@@ -119,3 +119,75 @@ document.querySelectorAll('[data-stock-selector]').forEach((sizeSelector) => {
 		}
 	});
 });
+
+const cartToast = document.querySelector('[data-cart-toast]');
+const cartCount = document.querySelector('.cart-count');
+let cartToastTimeout;
+
+const showCartToast = (message, isError = false) => {
+	if (!cartToast) {
+		return;
+	}
+
+	window.clearTimeout(cartToastTimeout);
+	cartToast.textContent = message;
+	cartToast.hidden = false;
+	cartToast.classList.toggle('cart-toast-error', isError);
+	cartToast.setAttribute('role', isError ? 'alert' : 'status');
+	cartToast.setAttribute('aria-live', isError ? 'assertive' : 'polite');
+	cartToastTimeout = window.setTimeout(() => {
+		cartToast.hidden = true;
+	}, 3500);
+};
+
+document.querySelectorAll('[data-cart-form]').forEach((form) => {
+	form.addEventListener('submit', async (event) => {
+		event.preventDefault();
+
+		const submitButton = form.querySelector('button[type="submit"]');
+		if (submitButton?.disabled) {
+			return;
+		}
+
+		if (submitButton) {
+			submitButton.disabled = true;
+			submitButton.setAttribute('aria-busy', 'true');
+		}
+
+		try {
+			const response = await fetch(form.action, {
+				method: form.method,
+				body: new FormData(form),
+				headers: {
+					Accept: 'application/json',
+					'X-Requested-With': 'XMLHttpRequest',
+				},
+				credentials: 'same-origin',
+			});
+			const result = await response.json();
+
+			if (!response.ok) {
+				showCartToast(result.message ?? Object.values(result.errors ?? {}).flat()[0] ?? 'Không thể thêm sản phẩm vào giỏ hàng.', true);
+				return;
+			}
+
+			if (cartCount && Number.isFinite(Number(result.cart_count))) {
+				cartCount.textContent = String(result.cart_count);
+				cartCount.classList.remove('is-updated');
+				void cartCount.offsetWidth;
+				cartCount.classList.add('is-updated');
+				document.querySelector('.cart-button')?.setAttribute('aria-label', `Giỏ hàng (${result.cart_count} sản phẩm)`);
+			}
+
+			showCartToast(result.message ?? 'Đã thêm sản phẩm vào giỏ hàng.');
+		} catch (error) {
+			console.error('Không thể cập nhật giỏ hàng.', error);
+			showCartToast('Không thể thêm sản phẩm vào giỏ hàng. Vui lòng thử lại.', true);
+		} finally {
+			if (submitButton) {
+				submitButton.disabled = false;
+				submitButton.removeAttribute('aria-busy');
+			}
+		}
+	});
+});
