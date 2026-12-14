@@ -24,6 +24,34 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
+    public function createAdminLogin(): View
+    {
+        return view('auth.login', ['adminLogin' => true]);
+    }
+
+    public function storeAdminLogin(Request $request): RedirectResponse
+    {
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
+        ]);
+        $account = Account::query()
+            ->where('email', $credentials['email'])
+            ->where('status', true)
+            ->first();
+
+        if (! $account?->isAdmin() || ! Hash::check($credentials['password'], $account->getAuthPassword())) {
+            return back()
+                ->withErrors(['email' => 'Thông tin đăng nhập không hợp lệ hoặc tài khoản không có quyền quản trị.'])
+                ->onlyInput('email');
+        }
+
+        Auth::login($account);
+        $request->session()->regenerate();
+
+        return to_route('admin.dashboard');
+    }
+
     public function showRegistrationForm(): View
     {
         return view('auth.register');
@@ -99,8 +127,23 @@ class AuthController extends Controller
             ]);
 
             if ($customer) {
+                $customer->fill([
+                    'full_name' => $validated['full_name'],
+                    'phone' => $validated['phone'],
+                    'password' => $account->password,
+                ]);
                 $customer->account()->associate($account);
                 $customer->save();
+            } else {
+                Customer::create([
+                    'account_id' => $account->account_id,
+                    'full_name' => $validated['full_name'],
+                    'address' => 'Chưa cập nhật',
+                    'phone' => $validated['phone'],
+                    'email' => $validated['email'],
+                    'password' => $account->password,
+                    'status' => true,
+                ]);
             }
 
             return $account;

@@ -10,10 +10,10 @@
     <main class="login-card">
         <a class="login-brand" href="{{ route('seasarstore') }}"><span>S</span> SEASAR<span>.</span></a>
         <p class="admin-kicker">WELCOME BACK</p>
-        <h1>Đăng nhập</h1>
-        <p class="login-intro">Đăng nhập tài khoản để tiếp tục mua sắm.</p>
+        <h1>{{ ($adminLogin ?? false) ? 'Đăng nhập quản trị' : 'Đăng nhập' }}</h1>
+        <p class="login-intro">{{ ($adminLogin ?? false) ? 'Đăng nhập bằng tài khoản quản trị để tiếp tục.' : 'Đăng nhập tài khoản để tiếp tục mua sắm.' }}</p>
 
-        <form method="POST" action="{{ route('login.store') }}" class="login-form">
+        <form method="POST" action="{{ ($adminLogin ?? false) ? route('admin.login.store') : route('login.store') }}" class="login-form">
             @csrf
             <label for="email">Email</label>
             <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus>
@@ -27,7 +27,9 @@
             <button class="primary-button" type="submit">Đăng nhập <span>↗</span></button>
         </form>
 
-        <p class="login-intro login-register-prompt">Chưa có tài khoản? <a href="{{ route('register') }}">Đăng ký ngay</a></p>
+        @unless ($adminLogin ?? false)
+            <p class="login-intro login-register-prompt">Chưa có tài khoản? <a href="{{ route('register') }}">Đăng ký ngay</a></p>
+        @endunless
         <a class="back-store" href="{{ route('seasarstore') }}">← Quay lại cửa hàng</a>
     </main>
 </body>

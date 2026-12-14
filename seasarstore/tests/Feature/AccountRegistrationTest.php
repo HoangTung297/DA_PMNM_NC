@@ -35,7 +35,26 @@ class AccountRegistrationTest extends TestCase
         $this->assertSame('0901234567', $account->phone);
         $this->assertFalse($account->is_super_admin);
         $this->assertTrue(Hash::check('password123', $account->password));
-        $this->assertDatabaseMissing('customers', ['email' => 'an@gmail.com']);
+        $this->assertDatabaseHas('customers', [
+            'account_id' => $account->account_id,
+            'full_name' => 'Nguyễn Văn An',
+            'email' => 'an@gmail.com',
+            'phone' => '0901234567',
+        ]);
+
+        $admin = Account::create([
+            'username' => 'registration-admin',
+            'full_name' => 'Admin',
+            'email' => 'admin@example.test',
+            'password' => Hash::make('password123'),
+            'status' => true,
+            'is_super_admin' => true,
+        ]);
+        $this->actingAs($admin)
+            ->get(route('admin.customers.index'))
+            ->assertOk()
+            ->assertSee('Nguyễn Văn An')
+            ->assertSee('an@gmail.com');
     }
 
     public function test_registration_rejects_duplicate_email_and_invalid_password_confirmation(): void
@@ -205,5 +224,52 @@ class AccountRegistrationTest extends TestCase
         $account = Account::query()->where('email', 'returning@gmail.com')->firstOrFail();
         $this->assertAuthenticatedAs($account);
         $this->assertSame($account->account_id, $customer->fresh()->account_id);
+        $this->assertSame('Khách hàng quay lại', $customer->fresh()->full_name);
+    }
+
+    public function test_backfill_migration_adds_customer_profiles_for_existing_accounts(): void
+    {
+        $account = Account::create([
+            'username' => 'legacy.account',
+            'full_name' => 'Tài khoản cũ',
+            'email' => 'legacy.account@gmail.com',
+            'phone' => '0901234588',
+            'password' => Hash::make('password123'),
+            'status' => true,
+            'is_super_admin' => false,
+        ]);
+
+        $migration = require database_path('migrations/2026_12_14_000001_backfill_customer_profiles_for_accounts.php');
+        $migration->up();
+        $migration->up();
+
+        $this->assertSame(1, Customer::query()->where('account_id', $account->account_id)->count());
+        $this->assertDatabaseHas('customers', [
+            'account_id' => $account->account_id,
+            'full_name' => 'Tài khoản cũ',
+            'email' => 'legacy.account@gmail.com',
+            'phone' => '0901234588',
+        ]);
+    }
+
+    public function test_backfill_migration_preserves_existing_account_phone_numbers_up_to_twenty_characters(): void
+    {
+        $account = Account::create([
+            'username' => 'long-phone.account',
+            'full_name' => 'Tài khoản số dài',
+            'email' => 'long-phone@gmail.com',
+            'phone' => '0901234567890123',
+            'password' => Hash::make('password123'),
+            'status' => true,
+            'is_super_admin' => false,
+        ]);
+
+        $migration = require database_path('migrations/2026_12_14_000002_expand_customer_phone_and_backfill_accounts.php');
+        $migration->up();
+
+        $this->assertDatabaseHas('customers', [
+            'account_id' => $account->account_id,
+            'phone' => '0901234567890123',
+        ]);
     }
 }

@@ -1,8 +1,8 @@
 <?php
 
 use App\Http\Controllers\AccountController;
-use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\CatalogController;
+use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
@@ -47,6 +47,11 @@ Route::middleware('guest')->group(function (): void {
 Route::post('/logout', [AuthController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
+
+Route::get('/admin/login', [AuthController::class, 'createAdminLogin'])->name('admin.login');
+Route::post('/admin/login', [AuthController::class, 'storeAdminLogin'])
+    ->middleware('throttle:5,1')
+    ->name('admin.login.store');
 
 Route::middleware(['auth', 'admin'])
     ->prefix('admin')

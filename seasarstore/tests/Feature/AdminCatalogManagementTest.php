@@ -164,11 +164,11 @@ class AdminCatalogManagementTest extends TestCase
 
         $this->actingAs($customer)
             ->get(route('admin.catalog.index', 'categories'))
-            ->assertRedirect(route('seasarstore'));
+            ->assertRedirect(route('admin.login'));
 
         $this->actingAs($customer)
             ->post(route('admin.catalog.store', 'brands'), ['brand_name' => 'Blocked'])
-            ->assertRedirect(route('seasarstore'));
+            ->assertRedirect(route('admin.login'));
 
         $this->assertDatabaseMissing('brands', ['brand_name' => 'Blocked']);
     }

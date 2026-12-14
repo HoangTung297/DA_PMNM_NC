@@ -134,7 +134,7 @@ class AdminOrderManagementTest extends TestCase
 
         $this->actingAs($customer)
             ->get(route('admin.orders.index'))
-            ->assertRedirect(route('seasarstore'));
+            ->assertRedirect(route('admin.login'));
     }
 
     private function createAdmin(): Account
