@@ -8,10 +8,10 @@
             <span>{{ $storeSettings?->store_name ?: 'SEASAR' }}</span>
         </a>
         <nav class="main-nav" data-mobile-menu>
-            <a class="{{ request()->routeIs('home', 'seasarstore') ? 'active' : '' }}" href="{{ route('home') }}">Trang chủ</a>
-            <a class="{{ request()->routeIs('products.index', 'products.show') ? 'active' : '' }}" href="{{ route('products.index') }}">Sản phẩm</a>
-            <a href="{{ route('home') }}#categories">Danh mục</a>
-            <a href="{{ route('home') }}#story">Về {{ $storeSettings?->store_name ?: 'SEASAR' }}</a>
+            <a data-nav-section="home" class="{{ request()->routeIs('home', 'seasarstore') ? 'active' : '' }}" href="{{ route('home') }}">Trang chủ</a>
+            <a data-nav-section="products" class="{{ request()->routeIs('products.index', 'products.show') ? 'active' : '' }}" href="{{ route('products.index') }}">Sản phẩm</a>
+            <a data-nav-section="categories" href="{{ route('home') }}#categories">Danh mục</a>
+            <a data-nav-section="story" href="{{ route('home') }}#story">Về {{ $storeSettings?->store_name ?: 'SEASAR' }}</a>
         </nav>
         <div class="nav-actions">
             @auth
@@ -33,9 +33,9 @@
             <button class="icon-button" type="button" aria-label="Mở tìm kiếm" title="Tìm kiếm" aria-expanded="{{ request()->filled('search') ? 'true' : 'false' }}" aria-controls="header-search-panel" data-search-toggle>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 5 5"></path></svg>
             </button>
-            <a class="icon-button cart-button" href="{{ route('cart.index') }}" aria-label="Giỏ hàng ({{ collect(session('cart', []))->sum('quantity') }} sản phẩm)" title="Giỏ hàng">
+            <a class="icon-button cart-button" href="{{ route('cart.index') }}" aria-label="Giỏ hàng ({{ collect(session('cart', []))->count() }} mặt hàng)" title="Giỏ hàng">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2l1.6 10.2a2 2 0 0 0 2 1.8h7.8a2 2 0 0 0 1.9-1.4L21 9H7"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg>
-                <span class="cart-count">{{ collect(session('cart', []))->sum('quantity') }}</span>
+                <span class="cart-count">{{ collect(session('cart', []))->count() }}</span>
             </a>
         </div>
     </div>

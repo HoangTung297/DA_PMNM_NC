@@ -133,7 +133,7 @@ class CartController extends Controller
         if ($request->expectsJson()) {
             return response()->json([
                 'message' => 'Đã thêm sản phẩm vào giỏ hàng.',
-                'cart_count' => collect($cart)->sum('quantity'),
+                'cart_count' => count($cart),
             ]);
         }
 
@@ -191,7 +191,7 @@ class CartController extends Controller
         ];
         $request->session()->put('cart', $cart);
 
-        return to_route('cart.index')->with('success', 'Đã cập nhật kích cỡ và số lượng.');
+        return to_route('cart.index');
     }
 
     public function destroy(Request $request, string $key): RedirectResponse
