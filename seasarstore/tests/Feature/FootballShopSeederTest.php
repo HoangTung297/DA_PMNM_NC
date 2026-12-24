@@ -16,7 +16,6 @@ class FootballShopSeederTest extends TestCase
         $this->seed();
 
         $this->assertDatabaseCount('products', 54);
-        $this->assertDatabaseCount('product_images', 162);
 
         $boot = Product::query()
             ->where('product_name', 'Giày bóng đá Nike Mercurial Vapor 16 Elite Firm Ground')
@@ -28,9 +27,13 @@ class FootballShopSeederTest extends TestCase
 
         $this->assertDatabaseHas('product_images', [
             'product_id' => $boot->product_id,
+            'image_url' => '/images/products/'.$boot->product_id.'.webp',
             'is_main' => true,
         ]);
-        $this->assertSame(3, $boot->productImages()->count());
+        $this->assertFileExists(public_path("images/products/{$boot->product_id}.webp"));
+        $this->get(route('products.show', $boot))
+            ->assertOk()
+            ->assertSee('/images/products/'.$boot->product_id.'.webp', false);
         $this->assertDatabaseHas('product_size_mappings', [
             'product_id' => $boot->product_id,
             'size_id' => $size->size_id,

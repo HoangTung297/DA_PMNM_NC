@@ -105,6 +105,12 @@ Các lệnh dưới đây dùng PowerShell và giả sử terminal đang ở th�
    php artisan storage:link
    ```
 
+   Ảnh sản phẩm mẫu trong `public/images/products` được phục vụ trực tiếp, không cần liên kết storage. Nếu database đã có dữ liệu, đồng bộ đường dẫn ảnh sau khi pull bằng:
+
+   ```powershell
+   php artisan db:seed --class=ProductGallerySeeder
+   ```
+
 6. Build tài nguyên giao diện:
 
    ```powershell

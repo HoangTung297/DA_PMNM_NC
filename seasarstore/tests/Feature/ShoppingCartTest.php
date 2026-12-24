@@ -26,8 +26,10 @@ class ShoppingCartTest extends TestCase
             ->assertSee('data-cart-form', false)
             ->assertSee('1.800.000', false)
             ->assertSee('2.000.000đ', false)
-            ->assertDontSee('name="size_id"', false)
-            ->assertDontSee('Chọn kích cỡ', false);
+            ->assertSee('name="size_id"', false)
+            ->assertSee('name="quantity"', false)
+            ->assertSee('max="7"', false)
+            ->assertSee('value="'.$size->size_id.'"', false);
 
         $response = $this->actingAs($this->createAccount())->post(route('cart.store'), [
             'product_id' => $product->product_id,
@@ -52,7 +54,7 @@ class ShoppingCartTest extends TestCase
 
     public function test_cart_store_returns_updated_count_for_ajax_additions(): void
     {
-        [$product] = $this->createProductWithSize(7, 0);
+        [$product, $size] = $this->createProductWithSize(7, 0);
         $otherSize = ProductSize::create(['size_name' => 'L', 'size_type' => 'Clothing']);
         ProductSizeMapping::create([
             'product_id' => $product->product_id,
@@ -64,6 +66,7 @@ class ShoppingCartTest extends TestCase
         $this->actingAs($this->createAccount())
             ->postJson(route('cart.store'), [
                 'product_id' => $product->product_id,
+                'size_id' => $size->size_id,
                 'quantity' => 2,
             ])
             ->assertOk()
@@ -74,11 +77,11 @@ class ShoppingCartTest extends TestCase
         $this->postJson(route('cart.store'), [
             'product_id' => $product->product_id,
             'size_id' => $otherSize->size_id,
-            'quantity' => 1,
+            'quantity' => 3,
         ])
             ->assertOk()
             ->assertJsonPath('cart_count', 2)
-            ->assertSessionHas('cart');
+            ->assertSessionHas("cart.{$product->product_id}_{$otherSize->size_id}.quantity", 3);
 
         $this->get(route('cart.index'))
             ->assertOk()

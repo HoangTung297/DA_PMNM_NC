@@ -43,6 +43,44 @@ class ProductGallerySeeder extends Seeder
                     return;
                 }
 
+                $localImageFiles = array_values(array_filter(
+                    [
+                        "{$product->product_id}.webp",
+                        "{$product->product_id}-2.webp",
+                        "{$product->product_id}-3.webp",
+                    ],
+                    static fn (string $fileName): bool => is_file(public_path("images/products/{$fileName}"))
+                ));
+
+                if ($localImageFiles !== []) {
+                    $mainImage = $product->productImages->first(
+                        fn (ProductImage $image): bool => $image->is_main
+                    );
+                    $mainImageUrl = '/images/products/'.$localImageFiles[0];
+
+                    if ($mainImage) {
+                        $mainImage->update(['image_url' => $mainImageUrl]);
+                    } else {
+                        ProductImage::create([
+                            'product_id' => $product->product_id,
+                            'image_url' => $mainImageUrl,
+                            'is_main' => true,
+                        ]);
+                    }
+
+                    foreach (array_slice($localImageFiles, 1) as $fileName) {
+                        ProductImage::updateOrCreate(
+                            [
+                                'product_id' => $product->product_id,
+                                'image_url' => '/images/products/'.$fileName,
+                            ],
+                            ['is_main' => false]
+                        );
+                    }
+
+                    return;
+                }
+
                 $hasMainImage = $product->productImages->contains(
                     fn (ProductImage $image): bool => $image->is_main
                 );

@@ -135,7 +135,34 @@
                     <form class="product-card-cart" method="POST" action="{{ route('cart.store') }}" data-cart-form>
                         @csrf
                         <input type="hidden" name="product_id" value="{{ $product->product_id }}">
-                        <input type="hidden" name="quantity" value="1">
+                        <label class="sr-only" for="card-size-{{ $product->product_id }}">Kích cỡ</label>
+                        <select
+                            id="card-size-{{ $product->product_id }}"
+                            name="size_id"
+                            required
+                            data-stock-selector
+                            @disabled($availableSizes->isEmpty())
+                        >
+                            @forelse ($availableSizes as $mapping)
+                                <option value="{{ $mapping->size_id }}" data-stock="{{ $mapping->stock_quantity }}">
+                                    {{ $mapping->size?->size_name ?? 'Free' }} (còn {{ $mapping->stock_quantity }})
+                                </option>
+                            @empty
+                                <option value="">Hết hàng</option>
+                            @endforelse
+                        </select>
+                        <label class="sr-only" for="card-quantity-{{ $product->product_id }}">Số lượng</label>
+                        <input
+                            id="card-quantity-{{ $product->product_id }}"
+                            type="number"
+                            name="quantity"
+                            min="1"
+                            max="{{ max(1, $availableSizes->first()?->stock_quantity ?? 1) }}"
+                            value="1"
+                            required
+                            data-stock-quantity
+                            @disabled($availableSizes->isEmpty())
+                        >
                         <button type="submit" @disabled($availableSizes->isEmpty())>Thêm vào giỏ <span aria-hidden="true">+</span></button>
                     </form>
                 </article>

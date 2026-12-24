@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductSize;
+use App\Models\ProductSizeMapping;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -81,6 +83,36 @@ class ProductCatalogPageTest extends TestCase
             ->assertOk()
             ->assertSee('Áo đấu kiểm thử');
     }
+
+    public function test_catalog_product_cards_allow_size_and_quantity_selection(): void
+    {
+        $category = Category::create(['category_name' => 'Áo đấu']);
+        $brand = Brand::create(['brand_name' => 'SEASAR']);
+        $product = Product::create([
+            'product_name' => 'Áo đấu có tùy chọn',
+            'category_id' => $category->category_id,
+            'brand_id' => $brand->brand_id,
+            'unit' => 'Cái',
+            'selling_price' => 500000,
+            'discount' => 0,
+            'status' => 'Active',
+        ]);
+        $size = ProductSize::create(['size_name' => 'M', 'size_type' => 'Clothing']);
+        ProductSizeMapping::create([
+            'product_id' => $product->product_id,
+            'size_id' => $size->size_id,
+            'stock_quantity' => 8,
+            'is_active' => true,
+        ]);
+
+        $this->get(route('products.index'))
+            ->assertOk()
+            ->assertSee('name="size_id"', false)
+            ->assertSee('name="quantity"', false)
+            ->assertSee('max="8"', false)
+            ->assertSee('value="'.$size->size_id.'"', false);
+    }
+
         public function test_catalog_can_search_filter_and_sort_products(): void
     {
         $catAo = Category::create(['category_name' => 'Áo đấu']);
