@@ -161,7 +161,7 @@
     @if ($relatedProducts->isNotEmpty())
         <section class="related-products shell">
             <div class="section-heading">
-                <div><p class="eyebrow eyebrow-blue"><span></span> Có thể bạn cũng thích</p><h2>Sản phẩm <em>liên quan.</em></h2></div>
+                <div><p class="eyebrow eyebrow-blue"><span></span> Có thể bạn cũng thích</p><h2>Sản phẩm <em>liên quan</em></h2></div>
             </div>
             <div class="product-grid">
                 @foreach ($relatedProducts as $relatedProduct)

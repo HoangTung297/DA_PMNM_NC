@@ -5,7 +5,7 @@
         </button>
         <a class="brand" href="{{ url('/') }}" aria-label="{{ $storeSettings?->store_name ?: 'SEASAR' }} trang chủ">
             <span class="brand-mark">{{ mb_strtoupper(mb_substr($storeSettings?->store_name ?: 'SEASAR', 0, 1)) }}</span>
-            <span>{{ $storeSettings?->store_name ?: 'SEASAR' }}<span class="brand-dot">.</span></span>
+            <span>{{ $storeSettings?->store_name ?: 'SEASAR' }}</span>
         </a>
         <nav class="main-nav" data-mobile-menu>
             <a class="{{ request()->routeIs('home', 'seasarstore') ? 'active' : '' }}" href="{{ route('home') }}">Trang chủ</a>

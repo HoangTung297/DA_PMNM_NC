@@ -17,7 +17,6 @@ button { cursor: pointer; }
 .nav-wrap { align-items: center; display: flex; height: 82px; gap: 54px; }
 .brand { align-items: center; display: inline-flex; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: -.08em; }
 .brand-mark { align-items: center; background: var(--blue); border-radius: 50%; color: white; display: inline-flex; font-size: 17px; height: 29px; justify-content: center; margin-right: 7px; width: 29px; }
-.brand-dot { color: var(--orange); }
 .main-nav { display: flex; gap: 32px; margin-right: auto; }
 .main-nav a { color: #627482; font-size: 13px; font-weight: 600; padding: 30px 0; position: relative; }
 .main-nav a:hover, .main-nav a.active { color: var(--navy); }
