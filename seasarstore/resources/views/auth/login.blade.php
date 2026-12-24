@@ -8,7 +8,7 @@
 </head>
 <body class="login-body">
     <main class="login-card">
-        <a class="login-brand" href="{{ route('seasarstore') }}"><span>S</span> SEASAR<span>.</span></a>
+        <a class="login-brand" href="{{ route('seasarstore') }}"><span>S</span> SEASAR</a>
         <p class="admin-kicker">WELCOME BACK</p>
         <h1>{{ ($adminLogin ?? false) ? 'Đăng nhập quản trị' : 'Đăng nhập' }}</h1>
         <p class="login-intro">{{ ($adminLogin ?? false) ? 'Đăng nhập bằng tài khoản quản trị để tiếp tục.' : 'Đăng nhập tài khoản để tiếp tục mua sắm.' }}</p>

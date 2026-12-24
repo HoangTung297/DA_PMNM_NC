@@ -40,11 +40,17 @@ class ProductCatalogPageTest extends TestCase
 
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('href="'.route('products.index').'"', false);
+            ->assertSee('href="'.route('products.index').'"', false)
+            ->assertDontSee('brand-dot')
+            ->assertDontSee('cảm hứng.</em>', false)
+            ->assertDontSee('nhịp chơi.</em>', false)
+            ->assertDontSee('trận tới.</em>', false);
 
         $this->get(route('products.index'))
             ->assertOk()
             ->assertSee('Tất cả')
+            ->assertDontSee('sản phẩm.</em>', false)
+            ->assertDontSee('trận tới.</em>', false)
             ->assertSee('13 sản phẩm phù hợp')
             ->assertSee('Sản phẩm kiểm thử 13')
             ->assertSee('Sản phẩm kiểm thử 02')

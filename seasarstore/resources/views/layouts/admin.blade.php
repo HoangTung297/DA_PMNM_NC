@@ -11,7 +11,7 @@
         <aside class="admin-sidebar">
             <a class="admin-brand" href="{{ route('admin.dashboard') }}">
                 <span class="admin-brand-mark">S</span>
-                <span>SEASAR<span class="admin-brand-dot">.</span></span>
+                <span>SEASAR</span>
             </a>
 
             <p class="admin-label">Quản trị</p>

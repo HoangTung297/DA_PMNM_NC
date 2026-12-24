@@ -8,7 +8,7 @@
 </head>
 <body class="login-body">
     <main class="login-card">
-        <a class="login-brand" href="{{ route('seasarstore') }}"><span>S</span> SEASAR<span>.</span></a>
+        <a class="login-brand" href="{{ route('seasarstore') }}"><span>S</span> SEASAR</a>
         <p class="admin-kicker">JOIN SEASAR</p>
         <h1>Tạo tài khoản</h1>
         <p class="login-intro">Đăng ký để mua sắm và theo dõi đơn hàng của bạn.</p>

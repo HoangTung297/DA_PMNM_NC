@@ -8,7 +8,7 @@
 </head>
 <body class="login-body">
     <main class="login-card">
-        <a class="login-brand" href="{{ route('seasarstore') }}"><span>S</span> SEASAR<span>.</span></a>
+        <a class="login-brand" href="{{ route('seasarstore') }}"><span>S</span> SEASAR</a>
         <p class="admin-kicker">ACCOUNT RECOVERY</p>
         <h1>Quên mật khẩu</h1>
         <p class="login-intro">Nhập email đã đăng ký để nhận mã xác minh đặt lại mật khẩu.</p>

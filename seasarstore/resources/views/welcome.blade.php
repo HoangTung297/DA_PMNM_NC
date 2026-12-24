@@ -10,7 +10,7 @@
     <section class="hero shell">
         <div class="hero-copy">
             <p class="eyebrow"><span></span> Bộ sưu tập bóng đá 2026</p>
-            <h1>Chơi với<br><em>cảm hứng.</em></h1>
+            <h1>Chơi với<br><em>cảm hứng</em></h1>
             <p class="hero-description">Áo đấu, giày và phụ kiện được chọn cho những buổi tập dài, những trận đấu căng và mọi khoảnh khắc ở giữa.</p>
             <a class="button button-light" href="#shop">Khám phá sản phẩm <span>↗</span></a>
         </div>
@@ -24,7 +24,7 @@
 
     <section class="category-strip" id="categories">
         <div class="shell section-heading">
-            <div><p class="eyebrow eyebrow-blue"><span></span> Chọn vị trí của bạn</p><h2>Đồ cho mọi <em>nhịp chơi.</em></h2></div>
+            <div><p class="eyebrow eyebrow-blue"><span></span> Chọn vị trí của bạn</p><h2>Đồ cho mọi <em>nhịp chơi</em></h2></div>
             <a class="text-link" href="{{ route('products.index') }}">Xem tất cả <span>↗</span></a>
         </div>
         <div class="shell category-grid">
@@ -43,7 +43,7 @@
 
     <section class="products shell" id="shop">
         <div class="section-heading">
-            <div><p class="eyebrow eyebrow-blue"><span></span> The starting five</p><h2>Được chọn cho <em>trận tới.</em></h2></div>
+            <div><p class="eyebrow eyebrow-blue"><span></span> The starting five</p><h2>Được chọn cho <em>trận tới</em></h2></div>
             <div class="product-filter"><span>{{ $products->total() }} sản phẩm phù hợp</span></div>
         </div>
         @if ($errors->has('quantity') || $errors->has('size_id'))
@@ -161,6 +161,6 @@
 
     <section class="story shell" id="story">
         <div class="story-image"><img src="https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=1200&q=85" alt="Sân bóng đá ngoài trời"></div>
-        <div class="story-copy"><p class="eyebrow"><span></span> Không chỉ là một môn thể thao</p><h2>Trên sân.<br><em>Trong đời.</em></h2><p>SEASAR sinh ra từ những sân bóng quen thuộc và tinh thần luôn muốn tiến thêm một bước. Chúng tôi chọn những món đồ giúp bạn thoải mái chơi theo cách của mình.</p><a class="button button-dark" href="#about">Câu chuyện SEASAR <span>↗</span></a></div>
+        <div class="story-copy"><p class="eyebrow"><span></span> Không chỉ là một môn thể thao</p><h2>Trên sân<br><em>Trong đời</em></h2><p>SEASAR sinh ra từ những sân bóng quen thuộc và tinh thần luôn muốn tiến thêm một bước. Chúng tôi chọn những món đồ giúp bạn thoải mái chơi theo cách của mình.</p><a class="button button-dark" href="#about">Câu chuyện SEASAR <span>↗</span></a></div>
     </section>
 @endsection

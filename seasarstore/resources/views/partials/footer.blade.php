@@ -1,7 +1,7 @@
 <footer class="site-footer" id="newsletter">
     <div class="shell footer-grid">
         <div class="footer-brand">
-            <a class="brand brand-light" href="{{ url('/') }}"><span class="brand-mark">{{ mb_strtoupper(mb_substr($storeSettings?->store_name ?: 'SEASAR', 0, 1)) }}</span><span>{{ $storeSettings?->store_name ?: 'SEASAR' }}<span class="brand-dot">.</span></span></a>
+            <a class="brand brand-light" href="{{ url('/') }}"><span class="brand-mark">{{ mb_strtoupper(mb_substr($storeSettings?->store_name ?: 'SEASAR', 0, 1)) }}</span><span>{{ $storeSettings?->store_name ?: 'SEASAR' }}</span></a>
             <p>Đồ bóng đá cho những người luôn muốn chơi thêm một trận.</p>
             <div class="social-links" aria-label="Mạng xã hội">
                 <a href="#instagram" aria-label="Instagram">ig</a>
