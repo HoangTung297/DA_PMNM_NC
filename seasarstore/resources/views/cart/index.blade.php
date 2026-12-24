@@ -50,7 +50,7 @@
                                 @endif
 
                                 <div class="cart-item-actions">
-                                    <form class="cart-quantity-form" method="POST" action="{{ route('cart.update', $item['key']) }}">
+                                    <form class="cart-quantity-form" method="POST" action="{{ route('cart.update', $item['key']) }}" data-cart-auto-update>
                                         @csrf
                                         @method('PATCH')
                                         <label for="size-{{ $item['key'] }}">Kích cỡ</label>
@@ -83,7 +83,6 @@
                                             data-stock-quantity
                                             @disabled($item['available_sizes']->isEmpty())
                                         >
-                                        <button type="submit" @disabled($item['available_sizes']->isEmpty())>Cập nhật</button>
                                     </form>
                                     <form method="POST" action="{{ route('cart.destroy', $item['key']) }}">
                                         @csrf
@@ -108,7 +107,7 @@
                         Tiếp tục thanh toán
                     </a>
                     @unless ($canCheckout)
-                        <small>Vui lòng cập nhật hoặc xóa sản phẩm không còn đủ hàng trước khi thanh toán.</small>
+                        <small>Vui lòng điều chỉnh số lượng hoặc xóa sản phẩm không còn đủ hàng trước khi thanh toán.</small>
                     @endunless
                 </aside>
             </div>

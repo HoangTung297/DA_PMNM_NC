@@ -2,6 +2,26 @@ import './bootstrap';
 
 const menuToggle = document.querySelector('[data-menu-toggle]');
 const mobileMenu = document.querySelector('[data-mobile-menu]');
+const mainNavLinks = [...(mobileMenu?.querySelectorAll('[data-nav-section]') ?? [])];
+
+const updateMainNavActiveLink = () => {
+	const currentUrl = new URL(window.location.href);
+	const activeLink = mainNavLinks.find((link) => {
+		const linkUrl = new URL(link.href);
+		return linkUrl.pathname === currentUrl.pathname && linkUrl.hash === currentUrl.hash && Boolean(linkUrl.hash);
+	}) ?? mainNavLinks.find((link) => {
+		const linkUrl = new URL(link.href);
+		return linkUrl.pathname === currentUrl.pathname && !linkUrl.hash;
+	});
+
+	if (activeLink) {
+		mainNavLinks.forEach((link) => link.classList.toggle('active', link === activeLink));
+	}
+};
+
+updateMainNavActiveLink();
+window.addEventListener('hashchange', updateMainNavActiveLink);
+window.addEventListener('popstate', updateMainNavActiveLink);
 
 document.querySelectorAll('a[href*="#"]').forEach((link) => {
 	link.addEventListener('click', (event) => {
@@ -26,6 +46,7 @@ document.querySelectorAll('a[href*="#"]').forEach((link) => {
 		event.preventDefault();
 		target.scrollIntoView({ behavior: 'smooth' });
 		window.history.pushState(null, '', targetUrl.hash);
+		updateMainNavActiveLink();
 	});
 });
 
@@ -61,6 +82,32 @@ document.addEventListener('keydown', (event) => {
 	}
 });
 
+const accountEditForm = document.querySelector('#account-edit-form');
+const accountEditToggle = document.querySelector('[data-account-edit-toggle]');
+const accountEditClose = document.querySelector('[data-account-edit-close]');
+
+const setAccountEditFormOpen = (isOpen) => {
+	if (!accountEditForm || !accountEditToggle) {
+		return;
+	}
+
+	accountEditForm.hidden = !isOpen;
+	accountEditToggle.setAttribute('aria-expanded', String(isOpen));
+	accountEditToggle.textContent = isOpen ? 'Đóng chỉnh sửa' : 'Thay đổi thông tin';
+
+	if (isOpen) {
+		accountEditForm.querySelector('input:not([type="hidden"])')?.focus();
+	} else {
+		accountEditToggle.focus();
+	}
+};
+
+accountEditToggle?.addEventListener('click', () => {
+	setAccountEditFormOpen(accountEditForm?.hidden ?? false);
+});
+
+accountEditClose?.addEventListener('click', () => setAccountEditFormOpen(false));
+
 const galleryMainImage = document.querySelector('[data-gallery-main]');
 
 document.querySelectorAll('[data-gallery-thumbnail]').forEach((thumbnail) => {
@@ -77,32 +124,6 @@ document.querySelectorAll('[data-gallery-thumbnail]').forEach((thumbnail) => {
 			item.classList.toggle('is-active', isActive);
 			item.setAttribute('aria-pressed', String(isActive));
 		});
-
-		const accountEditForm = document.querySelector('#account-edit-form');
-		const accountEditToggle = document.querySelector('[data-account-edit-toggle]');
-		const accountEditClose = document.querySelector('[data-account-edit-close]');
-
-		const setAccountEditFormOpen = (isOpen) => {
-			if (!accountEditForm || !accountEditToggle) {
-				return;
-			}
-
-			accountEditForm.hidden = !isOpen;
-			accountEditToggle.setAttribute('aria-expanded', String(isOpen));
-			accountEditToggle.textContent = isOpen ? 'Đóng chỉnh sửa' : 'Thay đổi thông tin';
-
-			if (isOpen) {
-				accountEditForm.querySelector('input:not([type="hidden"])')?.focus();
-			} else {
-				accountEditToggle.focus();
-			}
-		};
-
-		accountEditToggle?.addEventListener('click', () => {
-			setAccountEditFormOpen(accountEditForm?.hidden ?? false);
-		});
-
-		accountEditClose?.addEventListener('click', () => setAccountEditFormOpen(false));
 	});
 });
 
@@ -116,6 +137,14 @@ document.querySelectorAll('[data-stock-selector]').forEach((sizeSelector) => {
 		if (quantityInput) {
 			quantityInput.max = String(availableStock);
 			quantityInput.value = String(Math.min(Number(quantityInput.value) || 1, availableStock));
+		}
+	});
+});
+
+document.querySelectorAll('[data-cart-auto-update]').forEach((form) => {
+	form.addEventListener('change', (event) => {
+		if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) {
+			form.requestSubmit();
 		}
 	});
 });
@@ -176,7 +205,7 @@ document.querySelectorAll('[data-cart-form]').forEach((form) => {
 				cartCount.classList.remove('is-updated');
 				void cartCount.offsetWidth;
 				cartCount.classList.add('is-updated');
-				document.querySelector('.cart-button')?.setAttribute('aria-label', `Giỏ hàng (${result.cart_count} sản phẩm)`);
+				document.querySelector('.cart-button')?.setAttribute('aria-label', `Giỏ hàng (${result.cart_count} mặt hàng)`);
 			}
 
 			showCartToast(result.message ?? 'Đã thêm sản phẩm vào giỏ hàng.');

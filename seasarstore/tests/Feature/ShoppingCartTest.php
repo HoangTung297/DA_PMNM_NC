@@ -45,12 +45,21 @@ class ShoppingCartTest extends TestCase
             ->assertSee('name="quantity"', false)
             ->assertSee('max="7"', false)
             ->assertSee('value="1"', false)
+            ->assertSee('data-cart-auto-update', false)
+            ->assertDontSee('>Cập nhật</button>', false)
             ->assertSee('cart-count">1</span>', false);
     }
 
     public function test_cart_store_returns_updated_count_for_ajax_additions(): void
     {
         [$product] = $this->createProductWithSize(7, 0);
+        $otherSize = ProductSize::create(['size_name' => 'L', 'size_type' => 'Clothing']);
+        ProductSizeMapping::create([
+            'product_id' => $product->product_id,
+            'size_id' => $otherSize->size_id,
+            'stock_quantity' => 6,
+            'is_active' => true,
+        ]);
 
         $this->actingAs($this->createAccount())
             ->postJson(route('cart.store'), [
@@ -59,8 +68,22 @@ class ShoppingCartTest extends TestCase
             ])
             ->assertOk()
             ->assertJsonPath('message', 'Đã thêm sản phẩm vào giỏ hàng.')
+            ->assertJsonPath('cart_count', 1)
+            ->assertSessionHas('cart');
+
+        $this->postJson(route('cart.store'), [
+            'product_id' => $product->product_id,
+            'size_id' => $otherSize->size_id,
+            'quantity' => 1,
+        ])
+            ->assertOk()
             ->assertJsonPath('cart_count', 2)
             ->assertSessionHas('cart');
+
+        $this->get(route('cart.index'))
+            ->assertOk()
+            ->assertSee('cart-count">2</span>', false)
+            ->assertSee('Giỏ hàng (2 mặt hàng)', false);
     }
 
     public function test_cart_can_change_size_and_merge_matching_items(): void
@@ -125,6 +148,7 @@ class ShoppingCartTest extends TestCase
             'size_id' => $size->size_id,
         ])
             ->assertRedirect(route('cart.index'))
+            ->assertSessionMissing('success')
             ->assertSessionHas("cart.{$key}.quantity", 3);
 
         $this->delete(route('cart.destroy', $key))
