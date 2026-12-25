@@ -126,6 +126,8 @@ h2 em { color: var(--blue); }
 .product-card-cart select { background: white; border: 1px solid var(--line); color: var(--navy); font-size: 10px; height: 35px; min-width: 0; padding: 0 7px; width: 100%; }
 .product-card-cart input[type="number"] { border: 1px solid var(--line); color: var(--navy); height: 35px; text-align: center; width: 100%; }
 .product-card-cart button { grid-column: 1 / -1; width: 100%; }
+.product-card-cart-inline { grid-template-columns: minmax(0, 1fr) 48px minmax(125px, 1fr); }
+.product-card-cart-inline button { grid-column: 3; min-width: 0; white-space: nowrap; }
 .product-card-cart button:hover, .product-detail-cart-actions > button:hover, .cart-primary-button:hover { background: var(--blue); border-color: var(--blue); }
 .product-card-cart button:disabled, .product-detail-cart-actions > button:disabled { background: #aab8c1; border-color: #aab8c1; cursor: not-allowed; }
 .product-card-cart button span, .product-detail-cart-actions > button span { color: var(--orange); font-size: 16px; }
@@ -374,6 +376,7 @@ h2 em { color: var(--blue); }
 .signup-form button { background: none; border: 0; color: var(--orange); font-size: 19px; }
 .footer-bottom { border-top: 1px solid #2a5068; color: #7795a4; display: flex; font-size: 10px; justify-content: space-between; margin-top: 68px; padding-top: 20px; }
 .sr-only { clip: rect(0,0,0,0); clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
+@media (max-width: 1200px) { .product-card-cart-inline { grid-template-columns: minmax(0, 1fr) 58px; } .product-card-cart-inline button { grid-column: 1 / -1; } }
 @media (max-width: 1050px) { .store-filter-form { grid-template-columns: repeat(3, minmax(130px, 1fr)); } .store-filter-actions { align-items: flex-start; flex-direction: row; grid-column: 1 / -1; justify-content: flex-start; } }
 @media (max-width: 900px) { .product-detail-layout { gap: 32px; grid-template-columns: minmax(0, 1fr) minmax(300px, .9fr); } }
 @media (max-width: 900px) { .cart-layout { grid-template-columns: minmax(0, 1fr) 270px; } .cart-item { grid-template-columns: 90px minmax(0, 1fr); } .cart-item-subtotal { display: none; } .cart-item-price { display: block; } }

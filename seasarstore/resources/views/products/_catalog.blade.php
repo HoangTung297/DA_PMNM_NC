@@ -89,7 +89,7 @@
                         @endif
                     </div>
                 </div>
-                <form class="product-card-cart" method="POST" action="{{ route('cart.store') }}" data-cart-form>
+                <form class="product-card-cart product-card-cart-inline" method="POST" action="{{ route('cart.store') }}" data-cart-form>
                     @csrf
                     <input type="hidden" name="product_id" value="{{ $product->product_id }}">
                     <label class="sr-only" for="card-size-{{ $product->product_id }}">Kích cỡ</label>
