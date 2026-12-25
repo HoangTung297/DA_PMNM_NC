@@ -15,14 +15,10 @@ class ProductGallerySeeder extends Seeder
                 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=85',
                 'https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=1200&q=85',
             ],
-            'Giày bóng đá' => [
-                'https://images.unsplash.com/photo-1460353581641-37baddab0fa7?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=1200&q=85',
-            ],
-            'Phụ kiện' => [
-                'https://images.unsplash.com/photo-1581605405669-fcdf81165afa?auto=format&fit=crop&w=1200&q=85',
-                'https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=1200&q=85',
-            ],
+            // Ảnh chung cũ là giày sneaker (không phải giày bóng đá) và một link đã hỏng (404).
+            'Giày bóng đá' => [],
+            // Phụ kiện gồm nhiều loại khác nhau (găng, ba lô, ốp ống đồng...), không dùng ảnh chung.
+            'Phụ kiện' => [],
             'Bóng' => [
                 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=85',
                 'https://images.unsplash.com/photo-1551958219-acbc608c6377?auto=format&fit=crop&w=1200&q=85',
@@ -53,6 +49,14 @@ class ProductGallerySeeder extends Seeder
                 ));
 
                 if ($localImageFiles !== []) {
+                    // Xóa ảnh minh họa chung (Unsplash) còn sót lại từ lần seed trước,
+                    // để thư viện ảnh chỉ còn ảnh thật của sản phẩm.
+                    $product->productImages()
+                        ->where('image_url', 'like', 'https://images.unsplash.com/%')
+                        ->where('is_main', false)
+                        ->delete();
+                    $product->load('productImages');
+
                     $mainImage = $product->productImages->first(
                         fn (ProductImage $image): bool => $image->is_main
                     );
@@ -80,6 +84,14 @@ class ProductGallerySeeder extends Seeder
 
                     return;
                 }
+
+                // Bỏ ảnh minh họa phụ không còn nằm trong danh sách ảnh chung của danh mục.
+                $product->productImages()
+                    ->where('image_url', 'like', 'https://images.unsplash.com/%')
+                    ->where('is_main', false)
+                    ->whereNotIn('image_url', $galleryImages[$categoryName])
+                    ->delete();
+                $product->load('productImages');
 
                 $hasMainImage = $product->productImages->contains(
                     fn (ProductImage $image): bool => $image->is_main
