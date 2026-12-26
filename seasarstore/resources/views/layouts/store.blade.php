@@ -7,7 +7,7 @@
     <title>@yield('title', 'SEASAR | Football Supply')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+<body data-authenticated="{{ auth()->check() ? 'true' : 'false' }}" data-login-url="{{ route('login') }}">
     @include('partials.header')
 
     <div class="cart-toast" data-cart-toast role="status" aria-live="polite" aria-atomic="true" hidden></div>

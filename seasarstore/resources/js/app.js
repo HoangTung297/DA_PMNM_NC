@@ -173,6 +173,12 @@ document.querySelectorAll('[data-cart-form]').forEach((form) => {
 	form.addEventListener('submit', async (event) => {
 		event.preventDefault();
 
+		const loginUrl = document.body.dataset.loginUrl || '/login';
+		if (document.body.dataset.authenticated === 'false') {
+			window.location.assign(loginUrl);
+			return;
+		}
+
 		const submitButton = form.querySelector('button[type="submit"]');
 		if (submitButton?.disabled) {
 			return;
@@ -193,6 +199,12 @@ document.querySelectorAll('[data-cart-form]').forEach((form) => {
 				},
 				credentials: 'same-origin',
 			});
+
+			if (response.status === 401) {
+				window.location.assign(loginUrl);
+				return;
+			}
+
 			const result = await response.json();
 
 			if (!response.ok) {
